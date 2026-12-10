@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TypeFlow — Build your typing speed</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#"><span class="brand-mark">T</span><span>typeflow<span class="brand-dot">.</span></span></a>
+    <div class="side-label">WORKSPACE</div>
+    <button class="nav-item active" data-view="practice"><span>⌨</span> Practice</button>
+    <button class="nav-item" data-view="library"><span>▤</span> Lesson library</button>
+    <button class="nav-item" data-view="progress"><span>↗</span> My progress</button>
+    <div class="side-label upload-label">YOUR CONTENT</div>
+    <button class="nav-item" data-view="upload"><span>＋</span> Upload a PDF</button>
+    <div class="sidebar-bottom">
+      <div class="mini-card"><div class="mini-icon">✦</div><strong>Small steps, big speed.</strong><p>Practice a little every day to improve.</p></div>
+      <div class="profile"><div class="avatar">Y</div><div><strong>Your workspace</strong><small>Personal practice</small></div><span class="online-dot"></span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="mobile-brand">typeflow<span>.</span></div>
+      <div class="breadcrumb">Workspace <span>/</span> <strong id="crumb">Practice</strong></div>
+      <div class="top-actions"><span class="today-pill"><i></i> YOUR DAILY PRACTICE</span><button class="theme-btn" id="themeBtn" title="Toggle theme">☼</button></div>
+    </header>
+
+    <section class="view active" id="practiceView">
+      <div class="welcome-row"><div><div class="eyebrow">YOUR TYPING SPACE</div><h1>Make every keystroke <em>count.</em></h1><p class="subheading">Build speed, improve accuracy, and track your progress.</p></div><div class="date-chip" id="todayDate"></div></div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-top"><span>BEST SPEED</span><span class="stat-symbol">↗</span></div><div class="stat-number" id="bestWpm">0 <small>WPM</small></div><div class="stat-note">Your personal best</div></div>
+        <div class="stat-card"><div class="stat-top"><span>AVG. ACCURACY</span><span class="stat-symbol">◎</span></div><div class="stat-number" id="avgAccuracy">0<small>%</small></div><div class="stat-note">Across completed tests</div></div>
+        <div class="stat-card"><div class="stat-top"><span>TESTS COMPLETED</span><span class="stat-symbol">✓</span></div><div class="stat-number" id="testsDone">0</div><div class="stat-note">Every test makes a difference</div></div>
+        <div class="stat-card"><div class="stat-top"><span>DAILY GOAL</span><span class="stat-symbol">◷</span></div><div class="stat-number"><span id="goalCount">0</span><small> / 3 tests</small></div><div class="goal-track"><span id="goalBar"></span></div></div>
+      </div>
+
+      <div class="section-heading"><div><div class="eyebrow">PICK UP WHERE YOU LEFT OFF</div><h2>Start practicing</h2></div><button class="text-button" data-goto="library">Explore all lessons ↗</button></div>
+      <div class="practice-layout">
+        <div class="panel featured-panel">
+          <div class="panel-head"><div><span class="tag tag-green">QUICK START</span><span class="muted tiny"> · 2–3 MIN</span></div><span class="feature-icon">⌨</span></div>
+          <h3>The art of getting better</h3><p>A short warm-up passage to get your fingers moving. Focus on accuracy first, then build speed.</p>
+          <div class="feature-meta"><span>◉ Beginner</span><span>▤ General</span><span>≈ 80 words</span></div>
+          <button class="primary-btn" id="quickStart">Start this test <span>→</span></button>
+        </div>
+        <div class="panel goal-panel"><div class="goal-title"><span class="goal-round">✦</span><div><strong>Daily consistency</strong><small>Your goal for today</small></div></div><div class="goal-big"><span id="goalProgressText">0</span><small> / 3 tests</small></div><div class="goal-track large"><span id="goalBar2"></span></div><p>You're building a habit, one test at a time.</p></div>
+      </div>
+      <div class="section-heading compact"><div><div class="eyebrow">HANDPICKED FOR YOU</div><h2>Popular lessons</h2></div></div>
+      <div class="lesson-grid" id="homeLessons"></div>
+    </section>
+
+    <section class="view" id="libraryView">
+      <div class="page-intro"><div class="eyebrow">LESSON LIBRARY</div><h1>Find your next <em>challenge.</em></h1><p class="subheading">Choose a passage that matches your level and get typing.</p></div>
+      <div class="filter-row"><div class="search-box"><span>⌕</span><input id="lessonSearch" placeholder="Search lessons..."></div><div class="filter-buttons" id="filters"><button class="filter active" data-level="All">All levels</button><button class="filter" data-level="Beginner">Beginner</button><button class="filter" data-level="Intermediate">Intermediate</button><button class="filter" data-level="Advanced">Advanced</button><button class="filter" data-level="PDF">My PDFs</button></div></div>
+      <div class="lesson-grid library-grid" id="allLessons"></div>
+    </section>
+
+    <section class="view" id="uploadView">
+      <div class="page-intro"><div class="eyebrow">YOUR CONTENT, YOUR TEST</div><h1>Practice with <em>your own words.</em></h1><p class="subheading">Upload a PDF and turn its original text into typing passages.</p></div>
+      <div class="upload-card panel"><div class="upload-art"><div class="file-shape"><span>PDF</span><b>↥</b></div></div><h2>Drop your PDF here</h2><p>We'll extract the selectable text and split it into passages. Your wording stays as it appears in the PDF.</p><label class="primary-btn upload-btn" for="pdfInput">Choose PDF file <span>↑</span></label><input type="file" id="pdfInput" accept="application/pdf,.pdf" hidden><div class="upload-hint">PDF format · Maximum 15 MB · Text-based PDFs</div><div class="upload-status" id="uploadStatus"></div></div>
+      <div class="notice"><span>ⓘ</span><div><strong>A quick note about scanned PDFs</strong><p>This version reads selectable PDF text. If your PDF is a scan or photo, OCR is needed and isn't included yet.</p></div></div>
+      <div id="pdfResults" class="pdf-results"></div>
+    </section>
+
+    <section class="view" id="progressView">
+      <div class="page-intro"><div class="eyebrow">YOUR JOURNEY</div><h1>Progress looks good <em>on you.</em></h1><p class="subheading">Every completed test is a step forward.</p></div>
+      <div class="progress-summary stats-grid"><div class="stat-card"><div class="stat-top">BEST SPEED</div><div class="stat-number" id="pBest">0 <small>WPM</small></div></div><div class="stat-card"><div class="stat-top">AVERAGE SPEED</div><div class="stat-number" id="pAvg">0 <small>WPM</small></div></div><div class="stat-card"><div class="stat-top">TOTAL TESTS</div><div class="stat-number" id="pTests">0</div></div><div class="stat-card"><div class="stat-top">TOTAL TIME</div><div class="stat-number" id="pTime">0 <small>min</small></div></div></div>
+      <div class="panel history-panel"><div class="panel-title"><div><h2>Recent activity</h2><p>Your latest typing sessions</p></div><button class="text-button" id="clearHistory">Clear history</button></div><div id="historyList"></div></div>
+    </section>
+
+    <section class="view" id="testView">
+      <div class="test-top"><button class="back-button" id="backToLessons">← Back to lessons</button><span class="test-mode">TYPING TEST <i></i> LIVE</span></div>
+      <div class="test-heading"><div><div class="eyebrow" id="testCategory">GENERAL · BEGINNER</div><h1 id="testTitle">Your typing test</h1></div><button class="restart-btn" id="restartTest">↻ Restart</button></div>
+      <div class="test-metrics"><div><small>TIME</small><strong id="timer">00:00</strong></div><div><small>LIVE WPM</small><strong id="liveWpm">0</strong></div><div><small>ACCURACY</small><strong id="liveAccuracy">100%</strong></div><div><small>CHARACTERS</small><strong id="charCount">0 / 0</strong></div></div>
+      <div class="typing-panel panel"><div class="typing-instruction"><span>TYPE THE TEXT BELOW</span><span>Correct characters <b class="legend-correct">■</b> · Mistakes <b class="legend-wrong">■</b></span></div><div class="passage" id="passage"></div><textarea id="typingInput" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Start typing here..." aria-label="Type the passage here"></textarea><div class="typing-footer"><span>Tip: Focus on accuracy. Speed will follow.</span><span id="progressPercent">0% completed</span></div><div class="typing-progress"><span id="typingProgress"></span></div></div>
+      <div class="test-actions"><button class="secondary-btn" id="resetInput">Reset typing</button><button class="primary-btn" id="finishTest">Finish test <span>→</span></button></div>
+      <div id="resultCard" class="result-card panel" hidden></div>
+    </section>
+    <footer>Made for better typing, one keystroke at a time. <span>TYPEFLOW © 2026</span></footer>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
