@@ -105,7 +105,6 @@ BUILT_IN = [
 # PDF TEXT CLEANING
 # ==========================================
 
-
 def remove_emojis(text):
 
     emoji_pattern = re.compile(
@@ -125,7 +124,6 @@ def remove_emojis(text):
     return emoji_pattern.sub("", text)
 
 
-
 def clean_pdf_text(text):
 
     cleaned_lines = []
@@ -138,17 +136,13 @@ def clean_pdf_text(text):
             cleaned_lines.append("")
             continue
 
-        # Remove website branding when it appears
-        # on a separate line.
+        # Remove website branding
 
         if re.search(
             r"Guru\s+Typing|gurutyping\.online",
             line,
             re.IGNORECASE
         ):
-
-            # If actual test heading is on the same line,
-            # preserve whatever comes after that heading.
 
             match = re.search(
                 r"BSF\s+HCM\s+TYPING\s+TEST\s*\d+\s*",
@@ -164,8 +158,7 @@ def clean_pdf_text(text):
 
             continue
 
-        # Remove website platform branding.
-        # Preserve text after a test heading if present.
+        # Remove platform branding
 
         if re.search(
             r"Professional\s+Typing\s+Platform",
@@ -187,9 +180,7 @@ def clean_pdf_text(text):
 
             continue
 
-        # Remove standalone test headings.
-        # If passage text follows on the same line,
-        # preserve that text.
+        # Remove standalone test headings
 
         match = re.search(
             r"BSF\s+HCM\s+TYPING\s+TEST\s*\d+\s*",
@@ -257,7 +248,6 @@ def split_paragraphs(text):
                 if chunk and len(chunk) + len(sentence) > 1200:
 
                     paragraphs.append(chunk.strip())
-
                     chunk = sentence
 
                 else:
@@ -306,20 +296,24 @@ async def get_lessons():
 @app.post("/api/upload-pdf")
 async def upload_pdf(file: UploadFile = File(...)):
 
-    # Check file extension
-
-    if not file.filename.lower().endswith(".pdf"):
+    # Check filename
+    if not file.filename or not file.filename.lower().endswith(".pdf"):
 
         raise HTTPException(
             status_code=400,
-            detail="Please upload a PDF file."
+            detail="Please upload a valid PDF file."
         )
 
     # Read uploaded file
-
     data = await file.read()
 
     # Maximum file size: 15 MB
+    if not data:
+
+        raise HTTPException(
+            status_code=400,
+            detail="The uploaded PDF is empty."
+        )
 
     if len(data) > 15 * 1024 * 1024:
 
@@ -328,23 +322,32 @@ async def upload_pdf(file: UploadFile = File(...)):
             detail="PDF must be smaller than 15 MB."
         )
 
+    doc = None
+
     try:
 
         # Open PDF in memory
-
         doc = fitz.open(
             stream=data,
             filetype="pdf"
         )
 
-        # Extract text from every page
+        # Check whether PDF has pages
+        if doc.page_count == 0:
 
+            raise HTTPException(
+                status_code=422,
+                detail="The uploaded PDF has no pages."
+            )
+
+        # Extract text from every page
         extracted = "\n\n".join(
             page.get_text("text")
             for page in doc
         )
 
-        doc.close()
+    except HTTPException:
+        raise
 
     except Exception:
 
@@ -353,17 +356,20 @@ async def upload_pdf(file: UploadFile = File(...)):
             detail="This PDF could not be read. Try another PDF."
         )
 
-    # Clean unwanted headings and branding
+    finally:
 
+        # Always close the PDF document
+        if doc is not None:
+            doc.close()
+
+    # Clean unwanted headings and branding
     extracted = clean_pdf_text(extracted)
     extracted = remove_emojis(extracted)
 
     # Convert extracted text into passages
-
     paragraphs = split_paragraphs(extracted)
 
     # Check if PDF contains readable text
-
     if not paragraphs:
 
         raise HTTPException(
@@ -375,7 +381,6 @@ async def upload_pdf(file: UploadFile = File(...)):
         )
 
     # Create lessons from extracted passages
-
     pdf_lessons = []
 
     for i, paragraph in enumerate(paragraphs):
